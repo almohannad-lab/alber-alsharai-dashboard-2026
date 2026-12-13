@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#103b31">
+    <meta name="description" content="لوحة تفاعلية لمتابعة الخطة التشغيلية لجمعية البر الخيرية بالشرائع لعام 2026.">
+    <title>لوحة متابعة الخطة التشغيلية | جمعية البر بالشرائع</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#top" aria-label="العودة إلى بداية اللوحة">
+          <span class="brand-mark" aria-hidden="true">ب</span>
+          <span class="brand-copy">
+            <strong>جمعية البر الخيرية بالشرائع</strong>
+            <small>متابعة البرامج والمشاريع</small>
+          </span>
+        </a>
+        <nav class="top-actions" aria-label="روابط اللوحة">
+          <button id="refreshButton" class="refresh-button" type="button">
+            <span class="refresh-icon" aria-hidden="true">↻</span>
+            <span>تحديث البيانات</span>
+          </button>
+        </nav>
+      </header>
+
+      <main id="top">
+        <section class="hero-panel">
+          <div class="hero-copy">
+            <p class="eyebrow"><span></span> لوحة تنفيذية <b>2026</b></p>
+            <h1>الخطة التشغيلية<br><em>بصورة أوضح</em></h1>
+            <p class="hero-description">قراءة سريعة للإنجاز، المستفيدين، الموارد، وحالة البرامج؛ مع تفاصيل قابلة للبحث والتصفية.</p>
+            <div class="hero-meta">
+              <span class="report-date"><span aria-hidden="true">◷</span><span id="reportDate">جارٍ تحميل تاريخ التقرير…</span></span>
+              <span class="sync-indicator"><i id="syncDot"></i><span id="syncLabel">جارٍ تحميل البيانات…</span></span>
+              <span class="sync-cadence">فحص المصدر كل 15 دقيقة</span>
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="hero-ring ring-one"></div>
+            <div class="hero-ring ring-two"></div>
+            <div class="hero-core">
+              <span class="core-label">البرامج</span>
+              <strong id="heroProgramCount">—</strong>
+              <span class="core-foot">في لوحة المتابعة</span>
+            </div>
+            <span class="hero-spark spark-one"></span>
+            <span class="hero-spark spark-two"></span>
+            <span class="hero-spark spark-three"></span>
+          </div>
+        </section>
+
+        <section class="filters-panel" aria-label="تصفية البيانات">
+          <div class="filter-intro">
+            <span class="filter-icon" aria-hidden="true">⌕</span>
+            <div><strong>استكشف البرامج</strong><small>استخدم المرشحات للوصول إلى ما تحتاجه</small></div>
+          </div>
+          <label class="filter-field search-field">
+            <span>بحث</span>
+            <input id="searchInput" type="search" placeholder="ابحث باسم البرنامج أو المسار" autocomplete="off">
+          </label>
+          <label class="filter-field">
+            <span>المسار</span>
+            <select id="pathFilter"><option value="">كل المسارات</option></select>
+          </label>
+          <label class="filter-field">
+            <span>حالة التنفيذ</span>
+            <select id="statusFilter"><option value="">كل الحالات</option></select>
+          </label>
+          <label class="filter-field sort-field">
+            <span>ترتيب النتائج</span>
+            <select id="sortFilter">
+              <option value="default">ترتيب اللوحة</option>
+              <option value="progress-desc">الإنجاز: الأعلى أولًا</option>
+              <option value="progress-asc">الإنجاز: الأقل أولًا</option>
+              <option value="spend-desc">الصرف: الأعلى أولًا</option>
+              <option value="name">اسم البرنامج</option>
+            </select>
+          </label>
+          <button id="resetFilters" class="reset-button" type="button">إعادة ضبط</button>
+        </section>
+
+        <section class="kpi-grid" id="kpiGrid" aria-label="المؤشرات الرئيسية">
+          <article class="kpi-card kpi-progress">
+            <div class="kpi-topline"><span class="kpi-icon" aria-hidden="true">↗</span><span class="kpi-caption">متوسط الإنجاز</span></div>
+            <div class="kpi-value" id="avgProgress">—</div>
+            <div class="kpi-foot"><span class="mini-track"><i id="avgProgressBar"></i></span><span>من المستهدف المعتمد</span></div>
+          </article>
+          <article class="kpi-card kpi-people">
+            <div class="kpi-topline"><span class="kpi-icon" aria-hidden="true">◉</span><span class="kpi-caption">إجمالي المنجز</span></div>
+            <div class="kpi-value" id="totalAchieved">—</div>
+            <div class="kpi-foot"><span id="targetSummary">من أصل — مستهدف</span></div>
+          </article>
+          <article class="kpi-card kpi-budget">
+            <div class="kpi-topline"><span class="kpi-icon" aria-hidden="true">◈</span><span class="kpi-caption">الموازنة المعتمدة</span></div>
+            <div class="kpi-value kpi-currency" id="totalBudget">—</div>
+            <div class="kpi-foot"><span>إجمالي تكلفة البرامج المعروضة</span></div>
+          </article>
+          <article class="kpi-card kpi-spend">
+            <div class="kpi-topline"><span class="kpi-icon" aria-hidden="true">⌁</span><span class="kpi-caption">المصروف الفعلي</span></div>
+            <div class="kpi-value kpi-currency" id="totalSpent">—</div>
+            <div class="kpi-foot"><span id="spendRateLabel">نسبة الصرف —</span><span class="foot-dot"></span><span id="programCountLabel">— برنامجًا</span></div>
+          </article>
+        </section>
+
+        <aside id="dataQualityWarning" class="data-quality-warning" hidden aria-live="polite">
+          <span class="quality-icon" aria-hidden="true">!</span>
+          <p id="dataQualityText"></p>
+        </aside>
+
+        <section class="insight-grid" aria-label="التحليل البصري">
+          <article class="panel path-panel">
+            <div class="panel-heading">
+              <div><p class="section-kicker">التوزيع حسب المسار</p><h2>أين يتقدم العمل؟</h2></div>
+              <span class="panel-mark" aria-hidden="true">01</span>
+            </div>
+            <div id="pathChart" class="path-chart"></div>
+          </article>
+          <article class="panel status-panel">
+            <div class="panel-heading">
+              <div><p class="section-kicker">حالة التنفيذ</p><h2>صورة البرامج اليوم</h2></div>
+              <span class="panel-mark" aria-hidden="true">02</span>
+            </div>
+            <div class="status-visual">
+              <div id="statusDonut" class="status-donut"><div class="donut-center"><strong id="statusTotal">—</strong><small>برنامجًا</small></div></div>
+              <div id="statusLegend" class="status-legend"></div>
+            </div>
+            <div class="pace-note">
+              <span class="pace-note-icon" aria-hidden="true">↗</span>
+              <span><strong id="paceSummary">—</strong><small>مؤشر البرامج مقارنة بالزمن المنقضي</small></span>
+            </div>
+          </article>
+          <article class="panel resource-panel">
+            <div class="panel-heading">
+              <div><p class="section-kicker">كفاءة الموارد</p><h2>الموازنة والمصروف</h2></div>
+              <span class="panel-mark" aria-hidden="true">03</span>
+            </div>
+            <div class="resource-total">
+              <strong id="resourceRate">—</strong>
+              <span>نسبة الصرف من الموازنة</span>
+            </div>
+            <div id="resourceChart" class="resource-chart"></div>
+            <div class="resource-legend"><span><i class="legend-budget"></i>الموازنة</span><span><i class="legend-spent"></i>المصروف</span></div>
+          </article>
+        </section>
+
+        <section class="attention-panel">
+          <div class="attention-heading">
+            <div><p class="section-kicker">تحتاج مراجعة</p><h2>برامج تتطلب انتباهًا</h2></div>
+            <span class="attention-count" id="attentionCount">—</span>
+          </div>
+          <p class="attention-subtitle">برامج يقل إنجازها عن الزمن المنقضي أو لم يبدأ تنفيذها بعد.</p>
+          <div id="attentionList" class="attention-list"></div>
+        </section>
+
+        <section class="programs-section" id="programs">
+          <div class="programs-heading">
+            <div>
+              <p class="section-kicker">التفاصيل</p>
+              <h2>البرامج والمشاريع</h2>
+              <p class="programs-subtitle">اختر أي برنامج لعرض ملخصه ومؤشراته.</p>
+            </div>
+            <div class="table-tools">
+              <span class="result-count"><strong id="visibleCount">—</strong> نتيجة</span>
+              <button id="downloadCsv" class="download-button" type="button"><span aria-hidden="true">↓</span> تنزيل CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">البرنامج</th>
+                  <th scope="col">المسار</th>
+                  <th scope="col" class="numeric-col">المستهدف</th>
+                  <th scope="col" class="numeric-col">المنجز</th>
+                  <th scope="col" class="progress-col">نسبة الإنجاز</th>
+                  <th scope="col" class="numeric-col">الموازنة (ر.س)</th>
+                  <th scope="col" class="numeric-col">المصروف (ر.س)</th>
+                  <th scope="col">حالة التنفيذ</th>
+                  <th scope="col">مقارنة بالزمن</th>
+                  <th scope="col"><span class="sr-only">التفاصيل</span></th>
+                </tr>
+              </thead>
+              <tbody id="programTableBody"></tbody>
+            </table>
+            <div id="emptyState" class="empty-state" hidden>
+              <span aria-hidden="true">⌕</span>
+              <strong>لا توجد نتائج مطابقة</strong>
+              <small>غيّر كلمات البحث أو أعد ضبط المرشحات.</small>
+            </div>
+          </div>
+        </section>
+
+        <footer class="page-footer">
+          <span>لوحة متابعة الخطة التشغيلية <b>2026</b></span>
+          <span>المصدر: ملف متابعة الخطة التشغيلية</span>
+          <span id="footerSync">آخر مزامنة —</span>
+        </footer>
+      </main>
+    </div>
+
+    <dialog id="programDialog" class="program-dialog" aria-labelledby="dialogTitle">
+      <div class="dialog-topline"><span class="dialog-label">بطاقة البرنامج</span><button id="dialogClose" type="button" aria-label="إغلاق التفاصيل">×</button></div>
+      <div id="dialogContent"></div>
+    </dialog>
+  </body>
+</html>
