@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "Shareb";
+  src: url("./assets/Shareb_Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
   --ink: #173a32;
@@ -21,8 +29,8 @@
   --canvas: #f3f5f1;
   --line: #e7ebe7;
   --shadow: 0 20px 50px rgba(23, 58, 50, .07);
-  font-family: Tahoma, Arial, sans-serif;
-  font-synthesis: none;
+  font-family: "Shareb", Tahoma, Arial, sans-serif;
+  font-synthesis: weight;
   text-rendering: optimizeLegibility;
 }
 
@@ -36,7 +44,7 @@ body {
     radial-gradient(ellipse at 100% 2%, rgba(214, 179, 106, .08), transparent 31rem),
     var(--canvas);
   color: var(--ink);
-  font-family: Tahoma, Arial, sans-serif;
+  font-family: "Shareb", Tahoma, Arial, sans-serif;
   min-width: 320px;
 }
 
