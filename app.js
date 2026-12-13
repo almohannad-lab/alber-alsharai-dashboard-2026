@@ -272,8 +272,12 @@
       const progress = asNumber(item.progress);
       const width = Math.max(0, Math.min(100, progress * 100));
       const safeId = escapeHtml(item.id);
+      const waterStats = [];
+      if (item.ramadanBeneficiaries != null) waterStats.push('<span>رمضان <b>' + number(item.ramadanBeneficiaries) + '</b></span>');
+      if (item.waterBottles != null) waterStats.push('<span>عبوة <b>' + number(item.waterBottles) + '</b></span>');
+      const waterSummary = waterStats.length ? '<div class="program-extra">' + waterStats.join("") + '</div>' : "";
       return '<tr>' +
-        '<td><div class="program-name"><strong>' + escapeHtml(item.program) + '</strong><small>' + escapeHtml(item.scheduleStatus || "—") + '</small></div></td>' +
+        '<td><div class="program-name"><strong>' + escapeHtml(item.program) + '</strong><small>' + escapeHtml(item.scheduleStatus || "—") + '</small>' + waterSummary + '</div></td>' +
         '<td><span class="path-chip" title="' + escapeHtml(item.path) + '">' + escapeHtml(item.path) + '</span></td>' +
         '<td class="numeric-col">' + number(item.target) + '</td>' +
         '<td class="numeric-col">' + number(item.achieved) + '</td>' +
@@ -298,6 +302,9 @@
     const item = state.programs.find(function (program) { return String(program.id) === String(id); });
     if (!item) return;
     const subprojects = Array.isArray(item.subprojects) ? item.subprojects : [];
+    const waterMetrics = [];
+    if (item.ramadanBeneficiaries != null) waterMetrics.push('<div class="dialog-kpi"><small>مستفيدو رمضان</small><strong>' + number(item.ramadanBeneficiaries) + '</strong></div>');
+    if (item.waterBottles != null) waterMetrics.push('<div class="dialog-kpi"><small>عبوات المياه</small><strong>' + number(item.waterBottles) + '</strong></div>');
     $("dialogContent").innerHTML =
       '<div class="dialog-body">' +
         '<p class="dialog-path">' + escapeHtml(item.path) + '</p>' +
@@ -311,6 +318,7 @@
           '<div class="dialog-kpi"><small>المصروف · ريال</small><strong>' + number(item.spent) + '</strong></div>' +
           '<div class="dialog-kpi"><small>نسبة الصرف</small><strong>' + percentage(item.spendRate, 1) + '</strong></div>' +
         '</div>' +
+        (waterMetrics.length ? '<div class="dialog-block"><h3>مؤشرات السقيا الإضافية</h3><div class="dialog-kpis">' + waterMetrics.join("") + '</div></div>' : "") +
         '<div class="dialog-block"><h3>مدة التنفيذ ومؤشر الجدول</h3><div class="dialog-dates">' +
           detailPair("بداية التنفيذ", formatDate(item.start)) +
           detailPair("نهاية التنفيذ", formatDate(item.end)) +
@@ -331,7 +339,7 @@
   }
 
   function downloadCsv() {
-    const headings = ["البرنامج", "المسار", "المستهدف", "المنجز", "نسبة الإنجاز", "الموازنة (ريال)", "المصروف (ريال)", "نسبة الصرف", "حالة التنفيذ", "مقارنة بالزمن"];
+    const headings = ["البرنامج", "المسار", "المستهدف", "المنجز", "نسبة الإنجاز", "مستفيدو رمضان", "عبوات المياه", "الموازنة (ريال)", "المصروف (ريال)", "نسبة الصرف", "حالة التنفيذ", "مقارنة بالزمن"];
     const lines = [headings.map(csvValue).join(",")];
     state.filtered.forEach(function (item) {
       lines.push([
@@ -340,6 +348,8 @@
         item.target,
         item.achieved,
         percentage(item.progress, 1),
+        item.ramadanBeneficiaries,
+        item.waterBottles,
         item.budget,
         item.spent,
         percentage(item.spendRate, 1),
