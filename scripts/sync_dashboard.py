@@ -123,6 +123,19 @@ def read_dashboard(workbook_bytes: bytes, source_modified: str | None) -> dict:
     plan = workbook["الخطة التشغيلية"]
     dashboard = workbook["لوحة المتابعة"]
     report = as_date(dashboard["O5"].value)
+    metric_columns: dict[str, int | None] = {
+        "ramadanBeneficiaries": None,
+        "waterBottles": None,
+    }
+    metric_headers = {
+        key("مستفيدو رمضان"): "ramadanBeneficiaries",
+        key("عبوات المياه"): "waterBottles",
+        key("عدد عبوات المياه"): "waterBottles",
+    }
+    for column in range(1, plan.max_column + 1):
+        field = metric_headers.get(key(plan.cell(2, column).value))
+        if field:
+            metric_columns[field] = column
     groups: list[dict] = []
     current_path = ""
     current: dict | None = None
@@ -157,6 +170,8 @@ def read_dashboard(workbook_bytes: bytes, source_modified: str | None) -> dict:
                 "beneficiaries": text(plan.cell(row_num, 10).value),
                 "achieved": 0.0,
                 "spent": 0.0,
+                "ramadanBeneficiaries": None,
+                "waterBottles": None,
                 "subprojects": [],
             }
             groups.append(current)
@@ -167,6 +182,11 @@ def read_dashboard(workbook_bytes: bytes, source_modified: str | None) -> dict:
 
         if current:
             current["achieved"] += numeric(plan.cell(row_num, 13).value) or 0.0
+            for field, column in metric_columns.items():
+                if column:
+                    metric_value = numeric(plan.cell(row_num, column).value)
+                    if metric_value is not None:
+                        current[field] = (current[field] or 0.0) + metric_value
             # Excel SUM ignores text cells; mirror that behavior for the raw spend
             # column so the website agrees with the workbook's formulas.
             raw_spent = plan.cell(row_num, 14).value
@@ -222,6 +242,8 @@ def read_dashboard(workbook_bytes: bytes, source_modified: str | None) -> dict:
                 "owner": item["owner"],
                 "support": item["support"],
                 "beneficiaries": item["beneficiaries"],
+                "ramadanBeneficiaries": item["ramadanBeneficiaries"],
+                "waterBottles": item["waterBottles"],
                 "subprojects": item["subprojects"],
             }
         )
