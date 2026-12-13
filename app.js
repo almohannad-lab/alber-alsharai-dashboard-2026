@@ -2,6 +2,7 @@
   "use strict";
 
   const numberFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+  const moneyFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
   const state = { data: null, programs: [], filtered: [] };
   const $ = (id) => document.getElementById(id);
 
@@ -18,6 +19,10 @@
 
   function number(value) {
     return numberFormat.format(Math.round(asNumber(value)));
+  }
+
+  function money(value) {
+    return moneyFormat.format(asNumber(value));
   }
 
   function percentage(value, decimals) {
@@ -283,7 +288,7 @@
         '<td class="numeric-col">' + number(item.achieved) + '</td>' +
         '<td class="progress-cell"><div class="progress-label"><span>' + percentage(progress, progress < 1 ? 0 : 1) + '</span><span>من المستهدف</span></div><div class="progress-track"><i class="' + (progress >= 1 ? "over-target" : "") + '" style="width:' + width + '%"></i></div></td>' +
         '<td class="numeric-col" title="ريال سعودي">' + number(item.budget) + '</td>' +
-        '<td class="numeric-col" title="ريال سعودي">' + number(item.spent) + '</td>' +
+        '<td class="numeric-col" title="ريال سعودي">' + money(item.spent) + '</td>' +
         '<td><span class="status-pill ' + statusClass(item.status) + '">' + escapeHtml(item.status) + '</span></td>' +
         '<td><span class="pace-pill ' + paceClass(item.scheduleStatus) + '">' + escapeHtml(item.scheduleStatus || "—") + '</span></td>' +
         '<td><button class="details-button" type="button" data-open-id="' + safeId + '" aria-label="تفاصيل ' + escapeHtml(item.program) + '">‹</button></td>' +
@@ -315,7 +320,7 @@
           '<div class="dialog-kpi"><small>المنجز</small><strong>' + number(item.achieved) + '</strong></div>' +
           '<div class="dialog-kpi"><small>نسبة الإنجاز</small><strong>' + percentage(item.progress, 1) + '</strong></div>' +
           '<div class="dialog-kpi"><small>الموازنة · ريال</small><strong>' + number(item.budget) + '</strong></div>' +
-          '<div class="dialog-kpi"><small>المصروف · ريال</small><strong>' + number(item.spent) + '</strong></div>' +
+          '<div class="dialog-kpi"><small>المصروف · ريال</small><strong>' + money(item.spent) + '</strong></div>' +
           '<div class="dialog-kpi"><small>نسبة الصرف</small><strong>' + percentage(item.spendRate, 1) + '</strong></div>' +
         '</div>' +
         (waterMetrics.length ? '<div class="dialog-block"><h3>مؤشرات السقيا الإضافية</h3><div class="dialog-kpis">' + waterMetrics.join("") + '</div></div>' : "") +
