@@ -42,7 +42,7 @@
 
   function formatDate(value) {
     const date = dateObject(value);
-    return date ? new Intl.DateTimeFormat("ar-SA", { day: "numeric", month: "short", year: "numeric" }).format(date) : "غير محدد";
+    return date ? new Intl.DateTimeFormat("ar-SA", { calendar: "gregory", day: "numeric", month: "short", year: "numeric" }).format(date) : "غير محدد";
   }
 
   function formatSyncTime(value) {
