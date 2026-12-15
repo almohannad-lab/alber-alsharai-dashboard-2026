@@ -45,7 +45,7 @@
   let beneficiaryCountAnimationFrame = 0;
 
   function animateBeneficiaryCount(target, replay) {
-    const node = $("ramadanBeneficiaryTotal");
+    const node = $("beneficiaryTotalValue");
     const next = Math.max(0, Math.round(asNumber(target)));
     const previousRaw = node.dataset.targetValue;
     const previous = previousRaw == null ? 0 : asNumber(previousRaw);
@@ -80,17 +80,17 @@
   }
 
   function renderBeneficiaryCount() {
-    const records = state.programs.filter(function (item) { return item.ramadanBeneficiaries != null; });
-    const total = records.reduce(function (sum, item) { return sum + asNumber(item.ramadanBeneficiaries); }, 0);
+    const records = state.programs.filter(function (item) { return item.achieved != null; });
+    const total = records.reduce(function (sum, item) { return sum + asNumber(item.achieved); }, 0);
     const button = $("beneficiaryCountButton");
     if (!records.length) {
-      $("ramadanBeneficiaryTotal").textContent = "—";
+      $("beneficiaryTotalValue").textContent = "—";
       button.disabled = true;
       button.setAttribute("aria-label", "لا توجد بيانات مسجلة لإجمالي المستفيدين");
       return;
     }
     button.disabled = false;
-    button.setAttribute("aria-label", "إجمالي المستفيدين " + number(total) + " وفق مؤشر مستفيدي رمضان في بيانات سقيا الشرائع. اضغط لإعادة تشغيل العد التصاعدي. العدد قابل للزيادة.");
+    button.setAttribute("aria-label", "إجمالي المستفيدين " + number(total) + " من جميع البرامج والمشاريع. اضغط لإعادة تشغيل العد التصاعدي. العدد قابل للزيادة.");
     animateBeneficiaryCount(total, false);
   }
 
@@ -519,7 +519,7 @@
     this.classList.add("is-replaying");
   });
   $("beneficiaryCountButton").addEventListener("click", function () {
-    const target = asNumber($("ramadanBeneficiaryTotal").dataset.targetValue);
+    const target = asNumber($("beneficiaryTotalValue").dataset.targetValue);
     if (!target) return;
     animateBeneficiaryCount(target, true);
     this.classList.remove("is-replaying");
