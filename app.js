@@ -42,6 +42,58 @@
     achievedCountAnimationFrame = window.requestAnimationFrame(tick);
   }
 
+  let beneficiaryCountAnimationFrame = 0;
+
+  function animateBeneficiaryCount(target, replay) {
+    const node = $("ramadanBeneficiaryTotal");
+    const next = Math.max(0, Math.round(asNumber(target)));
+    const previousRaw = node.dataset.targetValue;
+    const previous = previousRaw == null ? 0 : asNumber(previousRaw);
+    if (!replay && previousRaw != null && previous === next) {
+      node.textContent = number(next);
+      return;
+    }
+    if (beneficiaryCountAnimationFrame) window.cancelAnimationFrame(beneficiaryCountAnimationFrame);
+    node.dataset.targetValue = String(next);
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      node.textContent = number(next);
+      node.classList.remove("is-counting");
+      return;
+    }
+    const startValue = replay ? 0 : previous;
+    const startTime = performance.now();
+    const duration = 1350;
+    node.classList.add("is-counting");
+    function tick(now) {
+      const progress = Math.min((now - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      node.textContent = number(startValue + (next - startValue) * eased);
+      if (progress < 1) {
+        beneficiaryCountAnimationFrame = window.requestAnimationFrame(tick);
+      } else {
+        node.textContent = number(next);
+        node.classList.remove("is-counting");
+        beneficiaryCountAnimationFrame = 0;
+      }
+    }
+    beneficiaryCountAnimationFrame = window.requestAnimationFrame(tick);
+  }
+
+  function renderBeneficiaryCount() {
+    const records = state.programs.filter(function (item) { return item.ramadanBeneficiaries != null; });
+    const total = records.reduce(function (sum, item) { return sum + asNumber(item.ramadanBeneficiaries); }, 0);
+    const button = $("beneficiaryCountButton");
+    if (!records.length) {
+      $("ramadanBeneficiaryTotal").textContent = "—";
+      button.disabled = true;
+      button.setAttribute("aria-label", "لا توجد بيانات مسجلة لإجمالي المستفيدين");
+      return;
+    }
+    button.disabled = false;
+    button.setAttribute("aria-label", "إجمالي المستفيدين " + number(total) + " وفق مؤشر مستفيدي رمضان في بيانات سقيا الشرائع. اضغط لإعادة تشغيل العد التصاعدي. العدد قابل للزيادة.");
+    animateBeneficiaryCount(total, false);
+  }
+
   function escapeHtml(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g, function (char) {
       return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char];
@@ -129,6 +181,7 @@
   function initialize(data) {
     state.data = data;
     state.programs = Array.isArray(data.programs) ? data.programs : [];
+    renderBeneficiaryCount();
 
     const paths = Array.from(new Set(state.programs.map(function (item) { return item.path; }).filter(Boolean)));
     const statuses = Array.from(new Set(state.programs.map(function (item) { return item.status; }).filter(Boolean)));
@@ -193,9 +246,6 @@
     const target = rows.reduce(function (sum, item) { return sum + asNumber(item.target); }, 0);
     const achieved = rows.reduce(function (sum, item) { return sum + asNumber(item.achieved); }, 0);
     const average = count ? rows.reduce(function (sum, item) { return sum + Math.min(asNumber(item.progress), 1); }, 0) / count : 0;
-    const beneficiaryRecords = state.programs.filter(function (item) { return item.ramadanBeneficiaries != null; });
-    const beneficiaryTotal = beneficiaryRecords.reduce(function (sum, item) { return sum + asNumber(item.ramadanBeneficiaries); }, 0);
-    $("ramadanBeneficiaryTotal").textContent = beneficiaryRecords.length ? number(beneficiaryTotal) : "—";
 
     $("avgProgress").textContent = percentage(average, 1);
     $("avgProgressBar").style.width = Math.min(average * 100, 100) + "%";
@@ -464,6 +514,14 @@
   $("refreshButton").addEventListener("click", function () { loadData(true); });
   $("achievementPulse").addEventListener("click", function () {
     animateAchievedCount(asNumber($("totalAchieved").dataset.targetValue), true);
+    this.classList.remove("is-replaying");
+    void this.offsetWidth;
+    this.classList.add("is-replaying");
+  });
+  $("beneficiaryCountButton").addEventListener("click", function () {
+    const target = asNumber($("ramadanBeneficiaryTotal").dataset.targetValue);
+    if (!target) return;
+    animateBeneficiaryCount(target, true);
     this.classList.remove("is-replaying");
     void this.offsetWidth;
     this.classList.add("is-replaying");
