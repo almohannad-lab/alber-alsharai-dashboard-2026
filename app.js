@@ -5,6 +5,42 @@
   const moneyFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
   const state = { data: null, programs: [], filtered: [] };
   const $ = (id) => document.getElementById(id);
+  let achievedCountAnimationFrame = 0;
+
+  function animateAchievedCount(target, replay) {
+    const node = $("totalAchieved");
+    const next = Math.max(0, Math.round(asNumber(target)));
+    const previousRaw = node.dataset.targetValue;
+    const previous = previousRaw == null ? 0 : asNumber(previousRaw);
+    if (!replay && previousRaw != null && previous === next) {
+      node.textContent = number(next);
+      return;
+    }
+    if (achievedCountAnimationFrame) window.cancelAnimationFrame(achievedCountAnimationFrame);
+    node.dataset.targetValue = String(next);
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      node.textContent = number(next);
+      node.classList.remove("is-counting");
+      return;
+    }
+    const startValue = replay ? 0 : previous;
+    const startTime = performance.now();
+    const duration = 1050;
+    node.classList.add("is-counting");
+    function tick(now) {
+      const progress = Math.min((now - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      node.textContent = number(startValue + (next - startValue) * eased);
+      if (progress < 1) {
+        achievedCountAnimationFrame = window.requestAnimationFrame(tick);
+      } else {
+        node.textContent = number(next);
+        node.classList.remove("is-counting");
+        achievedCountAnimationFrame = 0;
+      }
+    }
+    achievedCountAnimationFrame = window.requestAnimationFrame(tick);
+  }
 
   function escapeHtml(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g, function (char) {
@@ -160,7 +196,12 @@
 
     $("avgProgress").textContent = percentage(average, 1);
     $("avgProgressBar").style.width = Math.min(average * 100, 100) + "%";
-    $("totalAchieved").textContent = number(achieved);
+    animateAchievedCount(achieved, false);
+    const achievedRate = target ? achieved / target : 0;
+    $("achievementRate").textContent = percentage(achievedRate, 1);
+    $("achievementPulseBar").style.width = Math.max(0, Math.min(100, achievedRate * 100)) + "%";
+    $("achievementPulse").setAttribute("aria-label", "نسبة المنجز " + percentage(achievedRate, 1) + " من المستهدف. اضغط لإعادة تشغيل العداد التصاعدي.");
+    $("achievementPulse").disabled = false;
     $("targetSummary").textContent = "من أصل " + number(target) + " مستهدف";
     $("totalBudget").textContent = compactMoney(budget);
     $("totalSpent").textContent = compactMoney(spent);
@@ -418,6 +459,12 @@
     applyFilters();
   });
   $("refreshButton").addEventListener("click", function () { loadData(true); });
+  $("achievementPulse").addEventListener("click", function () {
+    animateAchievedCount(asNumber($("totalAchieved").dataset.targetValue), true);
+    this.classList.remove("is-replaying");
+    void this.offsetWidth;
+    this.classList.add("is-replaying");
+  });
   $("downloadCsv").addEventListener("click", downloadCsv);
   $("dialogClose").addEventListener("click", function () { $("programDialog").close(); });
 

@@ -251,12 +251,48 @@ main { padding-top: 10px; }
 .reset-button { height: 39px; padding: 0 13px; white-space: nowrap; border: 0; border-radius: 10px; color: var(--teal-800); background: var(--teal-050); font-size: 10px; cursor: pointer; }
 .reset-button:hover { background: var(--teal-100); }
 
-.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 19px; }
+.kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 19px; }
 .kpi-card, .panel, .attention-panel, .programs-section { border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); }
 .kpi-card { min-height: 145px; position: relative; overflow: hidden; padding: 18px 21px; border-radius: 17px; }
 .kpi-card::after { content: ""; position: absolute; width: 104px; height: 104px; border-radius: 50%; inset-inline-start: -48px; bottom: -58px; background: var(--card-tint, var(--teal-100)); opacity: .62; }
 .kpi-progress { --card-color: var(--teal-800); --card-tint: #dbece4; }
 .kpi-people { --card-color: #66889b; --card-tint: #e3eef2; }
+.kpi-rafed { --card-color: #337b63; --card-tint: #e2f1e7; }
+.kpi-people .kpi-topline { padding-inline-end: 82px; }
+.kpi-people .kpi-value { font-variant-numeric: tabular-nums; }
+.kpi-people .kpi-value.is-counting { color: var(--teal-900); text-shadow: 0 0 18px rgba(8, 127, 133, .16); }
+.kpi-rafed .kpi-caption { max-width: 190px; line-height: 1.5; }
+.rafed-update { color: #53836c; }
+.achievement-pulse {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 12px;
+  inset-inline-end: 14px;
+  width: 70px;
+  height: 42px;
+  display: grid;
+  grid-template-rows: 1fr 3px;
+  gap: 4px;
+  padding: 5px 7px;
+  border: 1px solid rgba(51, 123, 99, .2);
+  border-radius: 11px;
+  color: #287354;
+  background: linear-gradient(145deg, #f1f8f2, #fbf7e6);
+  box-shadow: 0 5px 13px rgba(32, 99, 74, .1);
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.achievement-pulse-main { display: flex; align-items: center; justify-content: space-between; gap: 4px; direction: ltr; }
+.achievement-pulse-arrow { color: #368362; font-size: 14px; line-height: 1; font-weight: 700; }
+.achievement-pulse strong { color: #285f4b; font-size: 9px; font-variant-numeric: tabular-nums; }
+.achievement-pulse-track { display: block; overflow: hidden; height: 3px; border-radius: 5px; background: rgba(51, 123, 99, .14); }
+.achievement-pulse-track i { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #54a77c, #b5a84e); transition: width .7s cubic-bezier(.2,.8,.2,1); }
+.achievement-pulse:hover:not(:disabled), .achievement-pulse:focus-visible { transform: translateY(-2px); box-shadow: 0 9px 17px rgba(32, 99, 74, .18); }
+.achievement-pulse:focus-visible { outline: 2px solid #6cac87; outline-offset: 3px; }
+.achievement-pulse:active:not(:disabled) { transform: scale(.97); }
+.achievement-pulse:disabled { cursor: wait; opacity: .62; }
+.achievement-pulse.is-replaying { animation: achievement-pop .65s ease; }
+@keyframes achievement-pop { 50% { transform: translateY(-3px) scale(1.04); } }
 .kpi-budget { --card-color: #ad8b44; --card-tint: #f1ead6; }
 .kpi-spend { --card-color: #bf7646; --card-tint: #f7e9dc; }
 .kpi-topline { display: flex; align-items: center; gap: 9px; }
@@ -429,6 +465,7 @@ td.numeric-col { color: #526c61; font-size: 10px; font-variant-numeric: tabular-
 
 @media (max-width: 1120px) {
   .app-shell { padding-inline: 24px; }
+  .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
   .hero-panel { min-height: 0; gap: 22px; padding-inline: 32px; }
   .hero-art { width: 160px; height: 240px; flex-basis: 160px; }
   .filters-panel { grid-template-columns: 1fr 1.3fr 1fr 1fr; margin-inline: 14px; }
@@ -469,6 +506,12 @@ td.numeric-col { color: #526c61; font-size: 10px; font-variant-numeric: tabular-
   .filter-field > span { font-size: 9px; }
   .reset-button { align-self: end; }
   .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 12px; }
+  .kpi-people .kpi-topline { padding-inline-end: 64px; }
+  .kpi-people .kpi-topline .kpi-icon { display: none; }
+  .achievement-pulse { width: 54px; height: 36px; inset-block-start: 10px; inset-inline-end: 10px; padding: 4px 5px; }
+  .achievement-pulse strong { font-size: 8px; }
+  .kpi-rafed .kpi-caption { max-width: 105px; font-size: 8px; line-height: 1.4; }
+  .rafed-update { font-size: 8px; }
   .kpi-card { min-height: 125px; padding: 13px 14px; border-radius: 14px; }
   .kpi-icon { width: 25px; height: 25px; }
   .kpi-caption { font-size: 9px; }

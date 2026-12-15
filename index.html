@@ -7,8 +7,8 @@
     <meta name="description" content="لوحة تفاعلية لمتابعة الخطة التشغيلية لجمعية البر الخيرية بالشرائع لعام 2026.">
     <meta name="robots" content="noindex, nofollow, noarchive">
     <title>لوحة متابعة الخطة التشغيلية | جمعية البر بالشرائع</title>
-    <link rel="stylesheet" href="./styles.css?v=hero-frame-20261213">
-    <script src="./app.js?v=saqya-20261213" defer></script>
+    <link rel="stylesheet" href="./styles.css?v=beneficiary-counter-20261215">
+    <script src="./app.js?v=beneficiary-counter-20261215" defer></script>
   </head>
   <body>
     <div class="app-shell">
@@ -89,8 +89,17 @@
           </article>
           <article class="kpi-card kpi-people">
             <div class="kpi-topline"><span class="kpi-icon" aria-hidden="true">◉</span><span class="kpi-caption">إجمالي المنجز</span></div>
+            <button id="achievementPulse" class="achievement-pulse" type="button" disabled aria-label="جارٍ تحميل مؤشر الإنجاز" title="اضغط لإعادة تشغيل العداد التصاعدي">
+              <span class="achievement-pulse-main"><span class="achievement-pulse-arrow" aria-hidden="true">↗</span><strong id="achievementRate">—</strong></span>
+              <span class="achievement-pulse-track" aria-hidden="true"><i id="achievementPulseBar"></i></span>
+            </button>
             <div class="kpi-value" id="totalAchieved">—</div>
             <div class="kpi-foot"><span id="targetSummary">من أصل — مستهدف</span></div>
+          </article>
+          <article class="kpi-card kpi-rafed">
+            <div class="kpi-topline"><span class="kpi-icon" aria-hidden="true">◉</span><span class="kpi-caption">إجمالي المستفيدين عبر نظام رافد</span></div>
+            <div class="kpi-value" id="rafedBeneficiaries">3,823</div>
+            <div class="kpi-foot"><span class="rafed-update">(تحديث 15 ديسمبر)</span></div>
           </article>
           <article class="kpi-card kpi-budget">
             <div class="kpi-topline"><span class="kpi-icon" aria-hidden="true">◈</span><span class="kpi-caption">الموازنة المعتمدة</span></div>
