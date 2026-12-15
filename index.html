@@ -7,8 +7,8 @@
     <meta name="description" content="لوحة تفاعلية لمتابعة الخطة التشغيلية لجمعية البر الخيرية بالشرائع لعام 2026.">
     <meta name="robots" content="noindex, nofollow, noarchive">
     <title>لوحة متابعة الخطة التشغيلية | جمعية البر بالشرائع</title>
-    <link rel="stylesheet" href="./styles.css?v=beneficiary-count-20261215">
-    <script src="./app.js?v=beneficiary-count-20261215" defer></script>
+    <link rel="stylesheet" href="./styles.css?v=beneficiary-count-up-20261215">
+    <script src="./app.js?v=beneficiary-count-up-20261215" defer></script>
   </head>
   <body>
     <div class="app-shell">
@@ -95,10 +95,6 @@
             </button>
             <div class="kpi-value" id="totalAchieved">—</div>
             <div class="kpi-foot"><span id="targetSummary">من أصل — مستهدف</span></div>
-            <div class="achievement-beneficiary" role="group" aria-label="عدد المستفيدين في بيانات رمضان">
-              <span class="achievement-beneficiary-copy"><strong>إجمالي عدد المستفيدين</strong><small>مستفيدو رمضان · السقيا</small></span>
-              <strong class="achievement-beneficiary-value" id="ramadanBeneficiaryTotal" aria-live="polite">—</strong>
-            </div>
           </article>
           <article class="kpi-card kpi-rafed">
             <div class="kpi-topline"><span class="kpi-icon" aria-hidden="true">◉</span><span class="kpi-caption">إجمالي المستفيدين عبر نظام رافد</span></div>
@@ -115,6 +111,18 @@
             <div class="kpi-value kpi-currency" id="totalSpent">—</div>
             <div class="kpi-foot"><span id="spendRateLabel">نسبة الصرف —</span><span class="foot-dot"></span><span id="programCountLabel">— برنامجًا</span></div>
           </article>
+        </section>
+
+        <section class="beneficiary-highlight" aria-label="إجمالي المستفيدين">
+          <button id="beneficiaryCountButton" class="beneficiary-count-button" type="button" disabled aria-label="جارٍ تحميل إجمالي المستفيدين">
+            <span class="beneficiary-count-icon" aria-hidden="true">↗</span>
+            <span class="beneficiary-count-copy">
+              <strong>إجمالي المستفيدين</strong>
+              <small>وفق مؤشر مستفيدي رمضان في بيانات سقيا الشرائع</small>
+            </span>
+            <strong id="ramadanBeneficiaryTotal" class="beneficiary-count-value">—</strong>
+            <span class="beneficiary-growth-badge"><span aria-hidden="true">↗</span><span>قابل للزيادة</span></span>
+          </button>
         </section>
 
         <aside id="dataQualityWarning" class="data-quality-warning" hidden aria-live="polite">
