@@ -262,6 +262,31 @@ main { padding-top: 10px; }
 .kpi-people .kpi-value { font-variant-numeric: tabular-nums; }
 .kpi-people .kpi-value.is-counting { color: var(--teal-900); text-shadow: 0 0 18px rgba(8, 127, 133, .16); }
 .kpi-rafed .kpi-caption { max-width: 190px; line-height: 1.5; }
+.achievement-beneficiary {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 11px;
+  padding: 9px 11px;
+  border: 1px solid rgba(51, 123, 99, .17);
+  border-radius: 11px;
+  background: linear-gradient(135deg, #f1f8f3, #fbf8e9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85);
+}
+.achievement-beneficiary-copy { min-width: 0; display: grid; gap: 3px; }
+.achievement-beneficiary-copy strong { color: #527265; font-size: 9px; font-weight: 600; line-height: 1.4; }
+.achievement-beneficiary-copy small { color: #96a39c; font-size: 8px; line-height: 1.3; }
+.achievement-beneficiary-value {
+  flex: 0 0 auto;
+  color: var(--teal-900);
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+}
 .rafed-update { color: #53836c; }
 .achievement-pulse {
   position: absolute;
@@ -508,6 +533,10 @@ td.numeric-col { color: #526c61; font-size: 10px; font-variant-numeric: tabular-
   .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 12px; }
   .kpi-people .kpi-topline { padding-inline-end: 64px; }
   .kpi-people .kpi-topline .kpi-icon { display: none; }
+  .achievement-beneficiary { margin-top: 9px; padding: 8px 9px; gap: 6px; }
+  .achievement-beneficiary-copy strong { font-size: 8px; }
+  .achievement-beneficiary-copy small { font-size: 7px; }
+  .achievement-beneficiary-value { font-size: 15px; }
   .achievement-pulse { width: 54px; height: 36px; inset-block-start: 10px; inset-inline-end: 10px; padding: 4px 5px; }
   .achievement-pulse strong { font-size: 8px; }
   .kpi-rafed .kpi-caption { max-width: 105px; font-size: 8px; line-height: 1.4; }
