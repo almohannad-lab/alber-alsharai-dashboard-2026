@@ -193,6 +193,9 @@
     const target = rows.reduce(function (sum, item) { return sum + asNumber(item.target); }, 0);
     const achieved = rows.reduce(function (sum, item) { return sum + asNumber(item.achieved); }, 0);
     const average = count ? rows.reduce(function (sum, item) { return sum + Math.min(asNumber(item.progress), 1); }, 0) / count : 0;
+    const beneficiaryRecords = state.programs.filter(function (item) { return item.ramadanBeneficiaries != null; });
+    const beneficiaryTotal = beneficiaryRecords.reduce(function (sum, item) { return sum + asNumber(item.ramadanBeneficiaries); }, 0);
+    $("ramadanBeneficiaryTotal").textContent = beneficiaryRecords.length ? number(beneficiaryTotal) : "—";
 
     $("avgProgress").textContent = percentage(average, 1);
     $("avgProgressBar").style.width = Math.min(average * 100, 100) + "%";
